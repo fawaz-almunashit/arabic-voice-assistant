@@ -1,5 +1,3 @@
-# TASK-3
-
 README.md
 
 # Voice Assistant
@@ -42,7 +40,9 @@ voice-assistant/
 └── style.css
 
 
+==================================================
 .env.example
+==================================================
 
 OPENAI_API_KEY=your_api_key
 COHERE_API_KEY=your_api_key
@@ -55,7 +55,9 @@ STT_LANGUAGE=ar
 PORT=5000
 
 
+==================================================
 .gitignore
+==================================================
 
 .env
 __pycache__/
@@ -70,7 +72,9 @@ env/
 .pytest_cache/
 
 
+==================================================
 requirements.txt
+==================================================
 
 Flask>=3.1,<4
 openai>=1.109,<2
@@ -79,7 +83,9 @@ python-dotenv>=1.1,<2
 gunicorn>=23,<24
 
 
+==================================================
 app.py
+==================================================
 
 import os
 import tempfile
@@ -138,11 +144,9 @@ cohere_client = cohere.ClientV2(
 api_key=COHERE_API_KEY
 )
 
-
 @app.get("/")
 def index():
 return render_template("index.html")
-
 
 @app.post("/api/assistant")
 def assistant():
@@ -272,7 +276,6 @@ os.remove(temp_path)
 except OSError:
 pass
 
-
 if __name__ == "__main__":
 
 port = int(
@@ -286,7 +289,9 @@ debug=True
 )
 
 
+==================================================
 templates/index.html
+==================================================
 
 <!DOCTYPE html>
 <html lang="en">
@@ -373,7 +378,9 @@ src="{{ url_for('static', filename='app.js') }}"
 </html>
 
 
+==================================================
 static/app.js
+==================================================
 
 const recordButton =
 document.getElementById("recordButton");
@@ -397,11 +404,9 @@ let mediaRecorder = null;
 let audioChunks = [];
 let stream = null;
 
-
 function setStatus(message) {
 statusEl.textContent = message;
 }
-
 
 function pickMimeType() {
 
@@ -416,7 +421,6 @@ return options.find(
 type => MediaRecorder.isTypeSupported(type)
 ) || "";
 }
-
 
 async function startRecording() {
 
@@ -478,7 +482,6 @@ setStatus(
 }
 }
 
-
 function stopRecording() {
 
 if (
@@ -509,11 +512,8 @@ recordLabel.textContent =
 
 recordButton.disabled = true;
 
-setStatus(
-"Processing..."
-);
+setStatus("Processing...");
 }
-
 
 async function sendAudio() {
 
@@ -607,9 +607,7 @@ audioUrl;
 audioPlayer.hidden =
 false;
 
-setStatus(
-"Complete."
-);
+setStatus("Complete.");
 
 } catch (error) {
 
@@ -632,7 +630,6 @@ mediaRecorder = null;
 }
 }
 
-
 recordButton.addEventListener(
 "click",
 () => {
@@ -654,7 +651,9 @@ startRecording();
 );
 
 
+==================================================
 static/style.css
+==================================================
 
 * {
 box-sizing: border-box;
