@@ -1,0 +1,88 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #101827, #17324d);
+  color: #f7fafc;
+}
+
+.container {
+  width: min(760px, 92%);
+  margin: 0 auto;
+  padding: 50px 0;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  padding: 34px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(10px);
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(30px, 7vw, 52px);
+}
+
+.subtitle {
+  color: #cbd5e1;
+  line-height: 1.8;
+}
+
+.record-btn {
+  width: 100%;
+  margin: 28px 0 12px;
+  padding: 18px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.record-btn.recording {
+  background: #f3f4f6;
+}
+
+.status {
+  text-align: center;
+  color: #cbd5e1;
+  min-height: 24px;
+  margin-bottom: 22px;
+}
+
+.result {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.result h2 {
+  margin-top: 0;
+  font-size: 17px;
+}
+
+.result p {
+  margin-bottom: 0;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+audio {
+  width: 100%;
+  margin-top: 22px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

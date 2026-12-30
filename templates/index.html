@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Voice Assistant</h1>
+
+      <p class="subtitle">
+        Speech to text, language model, text to speech
+      </p>
+
+      <button id="recordButton" class="record-btn" type="button">
+        <span id="recordLabel">Start Recording</span>
+      </button>
+
+      <div id="status" class="status" role="status">Ready</div>
+
+      <section class="result">
+        <h2>Recognized Text</h2>
+        <p id="transcript" dir="auto">-</p>
+      </section>
+
+      <section class="result">
+        <h2>Response</h2>
+        <p id="answer" dir="auto">-</p>
+      </section>
+
+      <audio id="audioPlayer" controls hidden></audio>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+</html>
