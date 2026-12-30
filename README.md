@@ -8,12 +8,46 @@ A web app that listens to a spoken question, answers it with a large language mo
 
 ## How it works
 
-**Your voice → speech to text → language model → text to speech → spoken answer**
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant F as Flask server
+    participant O as OpenAI
+    participant C as Cohere
+    B->>F: POST /api/assistant, recording
+    F->>O: transcribe(recording)
+    O-->>F: question as text
+    F->>C: generate_answer(question)
+    C-->>F: answer as text
+    F->>O: synthesize(answer)
+    O-->>F: MP3
+    F-->>B: MP3, with both texts in the headers
+```
 
-1. The page records the microphone with the `MediaRecorder` API and sends the clip to Flask.
-2. Flask saves it to a temporary file, transcribes it with OpenAI and deletes it when the request ends.
-3. The text goes to a Cohere Command model, which is told to reply in the language of the question.
-4. An OpenAI audio model reads the answer aloud, and Flask returns it as MP3. The transcript and the answer travel in two percent-encoded response headers, so one request carries the audio and both texts.
+The server is one file, [`app.py`](app.py), with one function for each step:
+
+| Function | What it does |
+| --- | --- |
+| `transcribe(path)` | Sends the recording to the speech model with the language set to Arabic |
+| `generate_answer(text)` | Asks Cohere Command, which is told to reply in the language of the question |
+| `synthesize(text)` | Has an audio model read the answer aloud, word for word, as MP3 |
+| `assistant()` | Runs the three steps, checks each result and deletes the recording at the end |
+
+[`static/app.js`](static/app.js) records the microphone with the `MediaRecorder` API, plays the answer and shows both texts.
+
+## Design decisions
+
+- **One request does everything.** The body can only hold the MP3, so the two texts travel in response headers. Headers allow only ASCII, so the Arabic is percent-encoded on the server and decoded in the browser:
+
+  ```python
+  response.headers["X-Transcript"] = quote(user_text, safe="")
+  response.headers["X-Answer"] = quote(answer, safe="")
+  ```
+
+- **Every browser can record.** Chrome records WebM and Safari records MP4. The page asks the browser which of four formats it supports and names the file to match.
+- **The recording never stays.** A `finally` block deletes the temporary file after a success, an error or a crash in any step.
+- **Keys stay on the server.** The browser never sees them.
+- **Limits come before cost.** Uploads stop at 25 MB, and at most 4,096 characters are read aloud.
 
 ## Run it
 
