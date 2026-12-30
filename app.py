@@ -3,6 +3,7 @@
 Pipeline: microphone recording -> speech-to-text -> LLM -> text-to-speech.
 """
 
+import base64
 import os
 import tempfile
 from io import BytesIO
@@ -20,8 +21,8 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 COHERE_API_KEY = os.getenv("COHERE_API_KEY")
 
 COHERE_MODEL = os.getenv("COHERE_MODEL", "command-a-03-2025")
-STT_MODEL = os.getenv("STT_MODEL", "gpt-4o-mini-transcribe")
-TTS_MODEL = os.getenv("TTS_MODEL", "gpt-4o-mini-tts")
+STT_MODEL = os.getenv("STT_MODEL", "gpt-transcribe")
+TTS_MODEL = os.getenv("TTS_MODEL", "gpt-audio-1.5")
 TTS_VOICE = os.getenv("TTS_VOICE", "marin")
 STT_LANGUAGE = os.getenv("STT_LANGUAGE", "ar")
 
@@ -32,6 +33,13 @@ SYSTEM_PROMPT = (
     "You are a helpful assistant. "
     "Answer clearly and concisely. "
     "Reply in the same language as the user's message."
+)
+
+READER_PROMPT = (
+    "You are a text reader. "
+    "Read the user's message aloud exactly as written, in its own language. "
+    "Speak naturally and clearly. "
+    "Do not answer it, translate it or add anything."
 )
 
 if not OPENAI_API_KEY:
@@ -53,7 +61,7 @@ def transcribe(path):
         result = openai_client.audio.transcriptions.create(
             model=STT_MODEL,
             file=audio_file,
-            language=STT_LANGUAGE,
+            languages=[STT_LANGUAGE],
         )
     return result.text.strip()
 
@@ -77,17 +85,17 @@ def generate_answer(user_text):
 
 def synthesize(text):
     """Convert the answer to speech and return the MP3 bytes."""
-    speech = openai_client.audio.speech.create(
+    completion = openai_client.chat.completions.create(
         model=TTS_MODEL,
-        voice=TTS_VOICE,
-        input=text[:TTS_MAX_CHARS],
-        instructions=(
-            "Speak naturally and clearly. "
-            "Use the same language as the text."
-        ),
-        response_format="mp3",
+        modalities=["text", "audio"],
+        audio={"voice": TTS_VOICE, "format": "mp3"},
+        messages=[
+            {"role": "system", "content": READER_PROMPT},
+            {"role": "user", "content": text[:TTS_MAX_CHARS]},
+        ],
     )
-    return speech.read()
+    audio = completion.choices[0].message.audio
+    return base64.b64decode(audio.data) if audio else b""
 
 
 @app.get("/")
@@ -117,8 +125,12 @@ def assistant():
         if not answer:
             return jsonify({"error": "No response was generated."}), 502
 
+        speech = synthesize(answer)
+        if not speech:
+            return jsonify({"error": "No speech was generated."}), 502
+
         response = send_file(
-            BytesIO(synthesize(answer)),
+            BytesIO(speech),
             mimetype="audio/mpeg",
             as_attachment=False,
             download_name="response.mp3",

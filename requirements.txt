@@ -1,5 +1,5 @@
 Flask>=3.1,<4
-openai>=1.109,<2
+openai>=3.76,<4
 cohere>=5.17,<6
 python-dotenv>=1.1,<2
 gunicorn>=23,<24
