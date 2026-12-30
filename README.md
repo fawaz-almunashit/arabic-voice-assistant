@@ -8,14 +8,7 @@ A web app that listens to a spoken question, answers it with a large language mo
 
 ## How it works
 
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 32, "padding": 10}}}%%
-flowchart LR
-    A[Your voice] --> B[Speech<br>to text]
-    B --> C[Language<br>model]
-    C --> D[Text<br>to speech]
-    D --> E[Spoken<br>answer]
-```
+**Your voice → speech to text → language model → text to speech → spoken answer**
 
 1. The page records the microphone with the `MediaRecorder` API and sends the clip to Flask.
 2. Flask saves it to a temporary file, transcribes it with OpenAI and deletes it when the request ends.
